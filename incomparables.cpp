@@ -121,24 +121,24 @@ Incomparables list_incomparables_albp(
                 }
 
                 if (ji_dead) {
-                    deduced_edges.push_back({i + 1, j + 1});
+                    deduced_edges.push_back({i , j });
                     continue;
                 }
 
                 if (ij_dead) {
-                    deduced_edges.push_back({j + 1, i + 1});
+                    deduced_edges.push_back({j , i });
                     continue;
                 }
             }
 
             if (
                 (prev_sol.empty() || prev_sol[i] > prev_sol[j]) && !is_banned(i, j) ){
-                valid_edges.push_back({i + 1, j + 1});
+                valid_edges.push_back({i, j });
             }
 
             if (
                 (prev_sol.empty() || prev_sol[j] > prev_sol[i]) && !is_banned(j, i)) {
-                valid_edges.push_back({j + 1, i + 1});
+                valid_edges.push_back({j , i });
             }
         }
     }
@@ -182,13 +182,13 @@ Incomparables filter_incomparables_albp(
     };
     auto try_emit = [&](int x, int y) {
         if ((prev_sol.empty() || prev_sol[x] > prev_sol[y]) && !is_banned(x, y)) {
-                valid_edges.push_back({x + 1, y + 1});
+                valid_edges.push_back({x , y});
         }
     };
 
     for (const auto& e : candidate_edges) {
-        const int a = e.first - 1;
-        const int b = e.second - 1;
+        const int a = e.first;
+        const int b = e.second ;
         if (a < 0 || a >= n || b < 0 || b >= n || a == b) continue;
 
         if (albp.is_pred(a, b) || albp.is_pred(b, a))
@@ -206,7 +206,7 @@ Incomparables filter_incomparables_albp(
             if (ab_dead || ba_dead) {
                 const int first  = ba_dead ? a : b;
                 const int second = ba_dead ? b : a;
-                deduced_edges.push_back({first + 1, second + 1});
+                deduced_edges.push_back({first, second});
                 continue;
             }
         }
@@ -323,8 +323,8 @@ std::pair<std::vector<std::string>, py::array_t<double>> fast_edge_stats(const A
 
     // ---- Edge-level stats ----
     for (size_t i = 0; i < n_edges; ++i) {
-        const int par = valid_edges[i][0]-1;
-        const int chi = valid_edges[i][1]-1;
+        const int par = valid_edges[i][0];
+        const int chi = valid_edges[i][1];
 
         const double par_n_anc = albp.pred[par].size();
         const double par_n_des = albp.suc[par].size();

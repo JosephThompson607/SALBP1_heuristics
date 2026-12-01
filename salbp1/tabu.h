@@ -14,6 +14,7 @@
 #include "salbp_basics.h"
 #include "../ALBP.h"
 #include "../albp_solution.h"
+#include "lbs.h"
 
 
 

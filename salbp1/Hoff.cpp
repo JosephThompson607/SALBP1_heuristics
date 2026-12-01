@@ -8,6 +8,7 @@
 #include <cfloat>
 #include <algorithm>
 #include "salbp_basics.h"
+#include "lbs.h"
 Hoff::Hoff(const ALBP& albp,  int alpha_iter, int beta_iter , float alpha_size, float beta_size, int max_attempts):
     albp_(albp),
     alpha_iter_(alpha_iter),

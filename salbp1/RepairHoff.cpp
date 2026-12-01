@@ -11,6 +11,7 @@
 #include "../ALBP.h"
 #include "MultiHoff.h"
 #include "salbp_basics.h"
+#include "lbs.h"
 
 
 // ALBP make_subgraph(const ALBP& orig) {
@@ -65,8 +66,8 @@ std::pair<int, int> RepairHoff::get_s_bounds(const std::vector<std::vector<int>>
     std::unordered_set<int> parents;
     std::unordered_set<int> children;
     for (const auto& inner : added_edges) {
-        parents.insert(inner[0]-1); //Outside is 1 indexed =/
-        children.insert(inner[1]-1);
+        parents.insert(inner[0]);
+        children.insert(inner[1]);
     }
     int left_station;
     int right_station;

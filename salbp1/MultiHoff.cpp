@@ -12,6 +12,7 @@
 #include <optional>
 #include <numeric>
 #include <cassert>
+#include "lbs.h"
 
 MultiHoff::MultiHoff(const ALBP& albp, const int max_attempts,
                     const std::optional<std::vector<float>>& alpha_schedule,
@@ -388,8 +389,6 @@ void MultiHoff::add_new_available(std::vector<int> &eligible_tasks, const int ta
             }
         }
     }
-
-
 }
 
 void MultiHoff::remove_new_available(std::vector<int> &eligible_tasks, const int task) {

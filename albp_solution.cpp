@@ -1,7 +1,7 @@
 
 #include "albp_solution.h"
 #include "ALBP.h"
-#include "heuristics/Hoff.h"
+#include "salbp1/Hoff.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -73,7 +73,7 @@ void ALBPSolution::reverse()  {
 
 
  }
-int calc_load(const std::vector<int>&s_assign,const ALBP& albp) {
+int calc_load(const std::vector<int>&s_assign, const ALBP &albp) {
      int total=0;
      for (int task:s_assign) {
          total+= albp.task_time[task];
@@ -245,9 +245,6 @@ void ALBPSolution::station_to_task(){
             task_assignment[task] = i;
         }
     }
-     for (int t : task_assignment) {
-         assert(task_assignment[t] >= 0 && task_assignment[t] < n_tasks);
-     }
 }
 
 void ALBPSolution::station_to_ranking(bool sort_by_task) {

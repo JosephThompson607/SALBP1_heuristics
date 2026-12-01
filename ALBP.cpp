@@ -141,7 +141,7 @@ ALBP::ALBP(const int C_, const int S_, const int N_,
         }
         add_relation(parent, child, reverse);
     }
-    if (!light) { // Can bypass calculating transitive closure if desired (will break some heuristics)
+    if (!light) { // Can bypass calculating transitive closure if desired (will break some salbp1)
         calc_fast_trans_closure(is_topological);
     }
 }
@@ -269,9 +269,9 @@ void ALBP::clear_tracking() {
 
 bool ALBP::add_precedence_relation(std::vector<int> prec, bool track) {
     /* adds a single precedence relation to the graph. returns false if the precedence constraint was invalid*/
-    //assuming one indexed precedence relation
-    int parent = prec[0]-1;
-    int child = prec[1]-1;
+    //assuming zero indexed precedence relation
+    int parent = prec[0];
+    int child = prec[1];
     //Check against existing precedence relations
     if ((t_close_mat[parent*N + child])||(t_close_mat[child*N + parent])) return false;
     if (track) {
@@ -527,10 +527,27 @@ bool ALBP::loadFromFile(const std::string& filename) {
 }
 
 ALBP ALBP::reverse() const {
-    ALBP new_salbp = ALBP (C, S, N, task_time, precedence_relations, true, false, false);
+    //Sets up direct preds/sucs
+    ALBP r = *this;          // copies everything; we fix the direction-dependent parts below
+    r.clear_tracking();      // undo-tracking from the original must not carry over
 
+    std::swap(r.dir_pred, r.dir_suc);
+    std::swap(r.pred, r.suc);
 
-    return new_salbp;
+    for (auto& rel : r.precedence_relations) {
+        std::swap(rel.parent, rel.child);
+    }
+
+    auto transpose_in_place = [&](std::vector<int>& m) {
+        if (m.size() != static_cast<size_t>(N) * N) return;   // empty if built with light=true
+        for (int i = 0; i < N; ++i)
+            for (int j = i + 1; j < N; ++j)
+                std::swap(m[i * N + j], m[j * N + i]);
+    };
+    transpose_in_place(r.prec_mat);
+    transpose_in_place(r.t_close_mat);
+
+    return r;
 }
 
 

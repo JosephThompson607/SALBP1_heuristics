@@ -5,13 +5,14 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "ALBP.h"
-#include "heuristics/ils.h"
+#include "salbp1/ils.h"
 #include "albp_solution.h"
-#include "heuristics/Hoff.h"
-#include "heuristics/vdls.h"
-#include "heuristics/salbp_basics.h"
-#include "heuristics/MultiHoff.h"
-#include "heuristics/tabu.h"
+#include "salbp1/Hoff.h"
+#include "salbp1/vdls.h"
+#include "salbp1/salbp_basics.h"
+#include "salbp1/MultiHoff.h"
+#include "salbp1/tabu.h"
+#include "salbp1/lbs.h"
 #include <pybind11/chrono.h>
 
 #include "incomparables.h"

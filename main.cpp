@@ -12,6 +12,7 @@
 #include "tabu.h"
 #include <chrono>
 #include <RepairHoff.h>
+#include "salbp1/lbs.h"
 
 int default_run() {
     ALBP problem;

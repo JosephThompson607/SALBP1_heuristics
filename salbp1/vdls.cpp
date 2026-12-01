@@ -12,6 +12,7 @@
 #include "Hoff.h"
 #include "MultiHoff.h"
 #include "salbp_basics.h"
+#include "lbs.h"
 
 
 struct Profile {

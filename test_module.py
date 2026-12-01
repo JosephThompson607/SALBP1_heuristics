@@ -172,7 +172,7 @@ def vdls_type2_call(salbp, S, task_times_list, precedence_list):
 
 
 def priority_type1_call(salbp, C, task_times_list, precedence_list, n_random=3, time_limit=1):
-    """Solve SALBP-1 with priority-rule heuristics. Returns None on error."""
+    """Solve SALBP-1 with priority-rule salbp1. Returns None on error."""
     try:
         return salbp.priority_solve_salbp1(
             C=C,
@@ -189,7 +189,7 @@ def priority_type1_call(salbp, C, task_times_list, precedence_list, n_random=3, 
 
 
 def priority_type2_call(salbp, S, task_times_list, precedence_list, move_target=False):
-    """Solve SALBP-2 with priority-rule heuristics. Returns None on error."""
+    """Solve SALBP-2 with priority-rule salbp1. Returns None on error."""
     try:
         return salbp.priority_solve_salbp2(
             S=S,
@@ -291,6 +291,14 @@ def test_reverse_precedence_matrix(salbp, C, task_times_list, precedence_list):
             assert albp.prec_mat[i * n + j] == albp_rev.prec_mat[j * n + i], (
                 f"precedence matrix is not the transpose, see {i},{j}"
             )
+
+    rev_albp= albp.reverse()
+    rev_rev = rev_albp.reverse()
+    for i in range(len(albp.dir_suc)):
+        assert set(albp.dir_suc[i])== set(rev_rev.dir_suc[i]), f"dir suc set didn't match {albp.dir_suc[i]} , {rev_rev.dir_suc[i]}"
+        assert set(albp.suc[i])== set(rev_rev.suc[i]), f"dir suc set didn't match {albp.suc[i]} , {rev_rev.suc[i]}"
+        assert set(albp.dir_pred[i])== set(rev_rev.dir_pred[i]), f"dir suc set didn't match {albp.dir_pred[i]} , {rev_rev.dir_pred[i]}"
+        assert set(albp.pred[i])== set(rev_rev.pred[i]), f"dir suc set didn't match {albp.pred[i]} , {rev_rev.pred[i]}"
     print("✅ Tested reverse function of ALBP")
 
 
@@ -320,7 +328,7 @@ def test_add_precedence_relation(salbp):
     raw_precedence = [[1, 3], [2, 4], [3, 5]]
 
     albp = salbp.ALBP.type_1(C=1000, N=N, task_times=task_times, raw_precedence=raw_precedence)
-    albp.add_precedence_relation([3, 2], True)
+    albp.add_precedence_relation([2, 1], True)
 
     assert albp.t_close_mat[0 + 1] == 1, "1 did not get 2 as a successor in transitive closure"
     assert albp.t_close_mat[0 + 3] == 1, "1 did not get 4 as a successor in transitive closure"
@@ -331,7 +339,7 @@ def test_add_precedence_relation(salbp):
     assert albp.t_close_mat[0 + 3] != 1, "1  still has  4 as a successor in transitive closure"
     assert albp.t_close_mat[2 * 5 + 3] != 1, "3  still has  4 as a successor in transitive closure"
     assert albp.prec_mat[2 * 5 + 1] != 1, "3  still has  2 as a successor is adjacency matrix"
-    albp.add_precedence_relation([3, 2], True)
+    albp.add_precedence_relation([2, 1], True)
     albp.clear_tracking()
     albp.reset_added_relations()
     assert albp.t_close_mat[0 + 1] == 1, "Tracking was cleared, 1 should have 2 as a successor"
@@ -451,15 +459,15 @@ def test_list_incomperables(salbp, cycle_time, task_times_list, precedence_list)
     # );
     results = salbp.list_incomparables_albp(albp, banned_edges, previous_solution, heads, tails, ub = 5 )
     counter1 = Counter(tuple(x) for x in results.valid_edges)
-    counter2 = Counter(tuple(x) for x in [[2, 1], [3, 2], [4, 3], [5, 4]])
+    counter2 = Counter(tuple(x) for x in [[1, 0], [2, 1], [3, 2], [4, 3]])
     assert counter1 == counter2, f"incomperable edges are incorrect {results.valid_edges}"
     # filter: pass one candidate edge (1-based), and the prev solution picks the direction
-    res = salbp.filter_incomparables_albp(albp, [(1, 2)], [], previous_solution, heads, tails, 5)
-    assert [tuple(e) for e in res.valid_edges] == [(2, 1)]
+    res = salbp.filter_incomparables_albp(albp, [(0, 1)], [], previous_solution, heads, tails, 5)
+    assert [tuple(e) for e in res.valid_edges] == [(1, 0)]
 
     # swap the order of tasks 1 and 2 in the solution and the edge flips
-    res = salbp.filter_incomparables_albp(albp, [(1, 2)], [], [1, 0, 2, 3, 4], heads, tails, 5)
-    assert [tuple(e) for e in res.valid_edges] == [(1, 2)]
+    res = salbp.filter_incomparables_albp(albp, [(0, 1)], [], [1, 0, 2, 3, 4], heads, tails, 5)
+    assert [tuple(e) for e in res.valid_edges] == [(0, 1)]
     albp2 = salbp.ALBP.type_1(C=cycle_time, N=len(task_times_list), task_times= task_times_list, raw_precedence= precedence_list)
     heads = salbp.get_heads(albp2, False)
     tails = salbp.get_tails(albp2, False)
@@ -528,7 +536,7 @@ def test_deepcopy(salbp):
     albp2 = deepcopy(albp)
     assert len(albp.task_time) == len(albp2.task_time), "Tasks do not line up with copy"
 
-    albp.add_precedence_relation([3, 2])
+    albp.add_precedence_relation([2, 1])
     assert len(albp.precedence_relations) == len(albp2.precedence_relations) + 1, (
         f"new number of precedence relations appear to be incorrect: "
         f"{len(albp.precedence_relations)} vs {len(albp2.precedence_relations)}"
@@ -569,7 +577,7 @@ def test_heads_and_tails(salbp, cycle_time, task_times_list, precedence_list):
     pw = salbp.get_positional_weight(albp)
     rpw = salbp.get_reverse_positional_weight(albp)
         # Test incremental corrections after adding one edge (7, 12)
-    parent, child = 7, 12
+    parent, child = 6, 11
 
     new_albp = salbp.ALBP.type_1(
         cycle_time, len(task_times_list), task_times_list,
@@ -744,8 +752,8 @@ def test_feature_generation(salbp, cycle_time, task_times_list, precedence_list)
         station_loads[station] += task_times_list[task]
 
     for i, (parent, child) in enumerate(valid_edges):
-        p = parent - 1
-        c = child - 1
+        p = parent
+        c = child
 
         p_out = len(albp.dir_suc[p])
         p_in = len(albp.dir_pred[p])
@@ -913,7 +921,7 @@ def test_rep_mhh(salbp, C, t_times, precs):
     assert max(original.loads) <= C, "Initial solution exceeds cycle time"
 
     # Add a precedence edge that makes the existing solution infeasible.
-    new_prec = [14, 18]
+    new_prec = [13, 17]
     albp = salbp.ALBP.type_1(
         C=C,
         N=len(t_times),

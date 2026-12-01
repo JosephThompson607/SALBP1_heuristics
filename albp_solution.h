@@ -1,6 +1,8 @@
 #ifndef ALBP_SOLUTION_H
 #define ALBP_SOLUTION_H
 #include <chrono>
+
+#include "sualbsp/sualbsp.h"
 using std::chrono::milliseconds;
 #include "ALBP.h"
 #include <string>
@@ -63,7 +65,7 @@ public:
     void task_ranking_to_ranking();
 
 };
-int calc_load(const std::vector<int>&s_assign,const ALBP& albp) ;
+int calc_load(const std::vector<int>&s_assign, const ALBP &albp) ;
 std::pair<int, std::vector<int>>  get_critical_stations( std::vector<int> loads);
 
 #endif

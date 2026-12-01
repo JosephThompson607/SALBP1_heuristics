@@ -4,7 +4,7 @@ project(SALBP1_heuristics)
 # Build option
 option(BUILD_PYTHON_MODULE "Build Python module" ON)
 option(BUILD_EXECUTABLE "Build standalone executable" ON)
-include_directories(heuristics/)
+include_directories(salbp1/)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O0")
@@ -13,16 +13,24 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0")
 set(COMMON_SOURCES
         ALBP.cpp
         albp_solution.cpp
-        heuristics/ils.cpp
-        heuristics/Hoff.cpp
-        heuristics/MultiHoff.cpp
-        heuristics/vdls.cpp
-        heuristics/salbp_basics.cpp
-        heuristics/tabu.cpp
-        heuristics/RepairHoff.cpp
-        heuristics/RepairHoff.h
-        heuristics/bb.cpp
-        heuristics/bb.h
+        salbp1/ils.cpp
+        salbp1/Hoff.cpp
+        salbp1/MultiHoff.cpp
+        salbp1/vdls.cpp
+        salbp1/salbp_basics.cpp
+        salbp1/tabu.cpp
+        salbp1/RepairHoff.cpp
+        salbp1/RepairHoff.h
+        salbp1/bb.cpp
+        salbp1/bb.h
+        salbp1/lbs.cpp
+        salbp1/lbs.h
+#        sualbsp/sualbsp.cpp
+#        sualbsp/sualbsp.h
+#        sualbsp/priority.cpp
+#        sualbsp/priority.h
+#        sualbsp/SUALBSPSol.cpp
+#        sualbsp/SUALBSPSol.h
 
 )
 
